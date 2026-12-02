@@ -1,4 +1,11 @@
-export type AccountId = 'uber' | 'uberVault' | 'creditCard' | 'koho' | 'wise' | 'cibc' | 'cash';
+export type AccountId =
+  | 'uber'
+  | 'uberVault'
+  | 'creditCard'
+  | 'koho'
+  | 'wise'
+  | 'cibc'
+  | 'wealthsimple';
 
 export type ExpenseCategory =
   | 'Gas'

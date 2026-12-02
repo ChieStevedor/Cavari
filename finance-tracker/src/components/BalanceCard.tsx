@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { PiggyBank, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { formatCurrency, round2 } from '../format';
 import { monthRange } from '../time';
 import MonthNavigator from './MonthNavigator';
@@ -7,12 +7,14 @@ import type { Transaction } from '../types';
 
 interface BalanceCardProps {
   currentBalance: number;
+  investmentsBalance: number;
   transactions: Transaction[];
   balanceSnapshots: Record<string, number>;
 }
 
 export default function BalanceCard({
   currentBalance,
+  investmentsBalance,
   transactions,
   balanceSnapshots,
 }: BalanceCardProps) {
@@ -77,6 +79,16 @@ export default function BalanceCard({
           <div className="mt-1 text-lg font-medium text-[#E08D6D]">
             {formatCurrency(monthExpense)}
           </div>
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-xl bg-white/5 p-3">
+        <div className="flex items-center gap-1.5 text-xs text-[#9FB8E8]">
+          <PiggyBank size={14} />
+          <span>Investments</span>
+        </div>
+        <div className="mt-1 text-lg font-medium text-[#9FB8E8]">
+          {formatCurrency(investmentsBalance)}
         </div>
       </div>
     </div>

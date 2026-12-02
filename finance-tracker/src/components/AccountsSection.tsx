@@ -11,7 +11,7 @@ interface AccountsSectionProps {
 // legally embedded here, so each gets a card-shaped badge (true ISO 7810
 // card ratio, 85.6mm x 53.98mm ≈ 1.586:1) recreating that product's real
 // colors, wordmark, and typography rather than a generic icon+color banner.
-const BRAND_CARD: Record<AccountId, { background: string; content: React.ReactNode }> = {
+const BRAND_CARD: Record<AccountId, { background: string; content: React.ReactNode; badge?: string }> = {
   uber: {
     background: '#000000',
     content: <span className="text-base font-black tracking-tight text-white">Uber</span>,
@@ -64,9 +64,16 @@ const BRAND_CARD: Record<AccountId, { background: string; content: React.ReactNo
       </span>
     ),
   },
-  cash: {
-    background: '#8A7355',
-    content: <span className="text-base font-black tracking-tight text-white">Cash</span>,
+  wealthsimple: {
+    // Wealthsimple's brand: black, lowercase wordmark, signature pink accent.
+    background: '#000000',
+    content: (
+      <div className="flex flex-col items-center gap-1">
+        <span className="text-lg font-bold lowercase tracking-tight text-white">wealthsimple</span>
+        <span className="h-[3px] w-10 rounded-full" style={{ backgroundColor: '#FF5A8C' }} />
+      </div>
+    ),
+    badge: 'FHSA',
   },
 };
 
@@ -74,10 +81,15 @@ function BrandCard({ accountId }: { accountId: AccountId }) {
   const brand = BRAND_CARD[accountId];
   return (
     <div
-      className="flex aspect-[1.586/1] w-28 shrink-0 items-center justify-center rounded-lg shadow-sm"
+      className="relative flex aspect-[1.586/1] w-28 shrink-0 items-center justify-center rounded-lg shadow-sm"
       style={{ background: brand.background }}
     >
       {brand.content}
+      {brand.badge && (
+        <span className="absolute right-1.5 top-1.5 rounded-full bg-white/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white">
+          {brand.badge}
+        </span>
+      )}
     </div>
   );
 }
@@ -104,7 +116,7 @@ function SimpleAccountCard({
 }
 
 export default function AccountsSection({ accounts, onUpdateAccount }: AccountsSectionProps) {
-  const { uber, uberVault, creditCard, koho, wise, cibc, cash } = accounts;
+  const { uber, uberVault, creditCard, koho, wise, cibc, wealthsimple } = accounts;
   const creditCardBalance = creditCard.balance ?? 0;
   const creditCardLimit = creditCard.limit ?? 0;
   const utilization = creditCardLimit ? round2((creditCardBalance / creditCardLimit) * 100) : 0;
@@ -203,7 +215,7 @@ export default function AccountsSection({ accounts, onUpdateAccount }: AccountsS
         </div>
 
         <SimpleAccountCard account={wise} onUpdateAccount={onUpdateAccount} />
-        <SimpleAccountCard account={cash} onUpdateAccount={onUpdateAccount} />
+        <SimpleAccountCard account={wealthsimple} onUpdateAccount={onUpdateAccount} />
       </div>
     </div>
   );

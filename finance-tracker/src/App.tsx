@@ -12,14 +12,18 @@ import {
   loadDebts,
   loadSettings,
   loadTransactions,
+  loadWeeklyBalanceSnapshots,
+  loadWeeklyInvestmentSnapshots,
   saveAccounts,
   saveBalanceSnapshots,
   saveDebts,
   saveSettings,
   saveTransactions,
+  saveWeeklyBalanceSnapshots,
+  saveWeeklyInvestmentSnapshots,
 } from './storage';
 import { round2 } from './format';
-import { isLastDayOfMonth, vancouverToday } from './time';
+import { currentWeekStart, isLastDayOfMonth, isLastDayOfWeek, vancouverToday } from './time';
 import type { Accounts, AccountId, Debt, Settings, Transaction } from './types';
 
 function App() {
@@ -30,6 +34,12 @@ function App() {
   const [balanceSnapshots, setBalanceSnapshots] = useState<Record<string, number>>(() =>
     loadBalanceSnapshots(),
   );
+  const [weeklyBalanceSnapshots, setWeeklyBalanceSnapshots] = useState<Record<string, number>>(
+    () => loadWeeklyBalanceSnapshots(),
+  );
+  const [weeklyInvestmentSnapshots, setWeeklyInvestmentSnapshots] = useState<
+    Record<string, number>
+  >(() => loadWeeklyInvestmentSnapshots());
 
   useEffect(() => {
     saveAccounts(accounts);
@@ -50,6 +60,14 @@ function App() {
   useEffect(() => {
     saveBalanceSnapshots(balanceSnapshots);
   }, [balanceSnapshots]);
+
+  useEffect(() => {
+    saveWeeklyBalanceSnapshots(weeklyBalanceSnapshots);
+  }, [weeklyBalanceSnapshots]);
+
+  useEffect(() => {
+    saveWeeklyInvestmentSnapshots(weeklyInvestmentSnapshots);
+  }, [weeklyInvestmentSnapshots]);
 
   function handleAddDebt(name: string, amount: number) {
     setDebts((prev) => [...prev, { id: crypto.randomUUID(), name, amount }]);
@@ -136,13 +154,14 @@ function App() {
   }
 
   const debtsTotal = round2(debts.reduce((sum, d) => round2(sum + d.amount), 0));
+  const investmentsBalance = accounts.wealthsimple.balance ?? 0;
   const totalBalance = round2(
     (accounts.uber.balance ?? 0) +
       (accounts.uberVault.balance ?? 0) +
       (accounts.koho.balance ?? 0) +
       (accounts.wise.balance ?? 0) +
       (accounts.cibc.balance ?? 0) +
-      (accounts.cash.balance ?? 0) -
+      investmentsBalance -
       (accounts.creditCard.balance ?? 0) -
       debtsTotal,
   );
@@ -160,11 +179,25 @@ function App() {
     );
   }, [totalBalance]);
 
+  // Same idea as above but at week resolution, for the Trends charts.
+  useEffect(() => {
+    const today = vancouverToday();
+    if (!isLastDayOfWeek(today)) return;
+    const week = currentWeekStart();
+    setWeeklyBalanceSnapshots((prev) =>
+      prev[week] === totalBalance ? prev : { ...prev, [week]: totalBalance },
+    );
+    setWeeklyInvestmentSnapshots((prev) =>
+      prev[week] === investmentsBalance ? prev : { ...prev, [week]: investmentsBalance },
+    );
+  }, [totalBalance, investmentsBalance]);
+
   return (
     <div className="min-h-screen bg-[#F5F2EC]">
       <div className="mx-auto flex max-w-[480px] flex-col gap-5 px-4 py-6">
         <BalanceCard
           currentBalance={totalBalance}
+          investmentsBalance={investmentsBalance}
           transactions={transactions}
           balanceSnapshots={balanceSnapshots}
         />
@@ -188,8 +221,10 @@ function App() {
         />
         <TrendChart
           transactions={transactions}
-          balanceSnapshots={balanceSnapshots}
           currentBalance={totalBalance}
+          investmentsBalance={investmentsBalance}
+          weeklyBalanceSnapshots={weeklyBalanceSnapshots}
+          weeklyInvestmentSnapshots={weeklyInvestmentSnapshots}
         />
         <TransactionHistory
           transactions={transactions}
