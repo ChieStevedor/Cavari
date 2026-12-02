@@ -7,6 +7,7 @@ interface TrendChartProps {
   transactions: Transaction[];
   currentBalance: number;
   investmentsBalance: number;
+  balanceSnapshots: Record<string, number>;
   weeklyBalanceSnapshots: Record<string, number>;
   weeklyInvestmentSnapshots: Record<string, number>;
 }
@@ -237,6 +238,7 @@ export default function TrendChart({
   transactions,
   currentBalance,
   investmentsBalance,
+  balanceSnapshots,
   weeklyBalanceSnapshots,
   weeklyInvestmentSnapshots,
 }: TrendChartProps) {
@@ -254,9 +256,14 @@ export default function TrendChart({
       .filter((t) => t.type === 'expense' && t.date >= w && t.date < shiftWeek(w, 1))
       .reduce((sum, t) => sum + t.amount, 0),
   );
-  const balanceValues = weeks.map((w) =>
-    w === currentWeek ? currentBalance : weeklyBalanceSnapshots[w] ?? null,
-  );
+  // Weekly balance snapshots are a new, empty-by-default dataset, while the
+  // older monthly ones may already hold real history - so until enough
+  // weekly points accumulate, fall back to that month's snapshot rather than
+  // showing a gap for weeks that predate weekly tracking.
+  const balanceValues = weeks.map((w) => {
+    if (w === currentWeek) return currentBalance;
+    return weeklyBalanceSnapshots[w] ?? balanceSnapshots[w.slice(0, 7)] ?? null;
+  });
   const investmentValues = weeks.map((w) =>
     w === currentWeek ? investmentsBalance : weeklyInvestmentSnapshots[w] ?? null,
   );

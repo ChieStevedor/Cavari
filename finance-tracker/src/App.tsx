@@ -223,6 +223,7 @@ function App() {
           transactions={transactions}
           currentBalance={totalBalance}
           investmentsBalance={investmentsBalance}
+          balanceSnapshots={balanceSnapshots}
           weeklyBalanceSnapshots={weeklyBalanceSnapshots}
           weeklyInvestmentSnapshots={weeklyInvestmentSnapshots}
         />
