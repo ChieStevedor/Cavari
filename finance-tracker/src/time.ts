@@ -46,3 +46,60 @@ export function monthRange(dates: string[]): { min: string; max: string } {
   const min = months.length > 0 ? months.reduce((a, b) => (a < b ? a : b)) : max;
   return { min, max };
 }
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function dateToUTC(date: string): Date {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function utcToDate(d: Date): string {
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+/** Monday ("YYYY-MM-DD") of the week containing `date`. */
+export function startOfWeek(date: string): string {
+  const d = dateToUTC(date);
+  const dayOfWeek = d.getUTCDay(); // 0 = Sunday ... 6 = Saturday
+  const diffToMonday = (dayOfWeek + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - diffToMonday);
+  return utcToDate(d);
+}
+
+/** True when `date` ("YYYY-MM-DD") is a Sunday (the last day of its week). */
+export function isLastDayOfWeek(date: string): boolean {
+  return dateToUTC(date).getUTCDay() === 0;
+}
+
+/** Shifts a week-start ("YYYY-MM-DD", a Monday) by `delta` weeks. */
+export function shiftWeek(weekStart: string, delta: number): string {
+  const d = dateToUTC(weekStart);
+  d.setUTCDate(d.getUTCDate() + delta * 7);
+  return utcToDate(d);
+}
+
+export function currentWeekStart(): string {
+  return startOfWeek(vancouverToday());
+}
+
+/** Earliest week with data (or the current week if there's none) through the current week. */
+export function weekRange(dates: string[]): { min: string; max: string } {
+  const max = currentWeekStart();
+  const weeks = dates.map((d) => startOfWeek(d));
+  const min = weeks.length > 0 ? weeks.reduce((a, b) => (a < b ? a : b)) : max;
+  return { min, max };
+}
+
+const WEEK_LABEL_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** Formats a week-start "YYYY-MM-DD" as e.g. "Oct 5". */
+export function formatWeekShort(weekStart: string): string {
+  return WEEK_LABEL_FORMATTER.format(dateToUTC(weekStart));
+}

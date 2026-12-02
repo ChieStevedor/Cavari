@@ -45,11 +45,11 @@ export const DEFAULT_ACCOUNTS: Accounts = {
     color: '#C41F3E',
     balance: null,
   },
-  cash: {
-    id: 'cash',
-    label: 'Cash',
-    subtitle: '',
-    color: '#8A7355',
+  wealthsimple: {
+    id: 'wealthsimple',
+    label: 'Wealthsimple',
+    subtitle: 'FHSA',
+    color: '#000000',
     balance: null,
   },
 };
@@ -91,6 +91,8 @@ export const CATEGORY_COLORS: Record<string, string> = {
   'Uber Eats income': '#4F8F6B',
 };
 
+// Wealthsimple (FHSA) is intentionally excluded: it holds investments, not
+// money meant to be spent day-to-day.
 export const PAY_FROM_ACCOUNTS: AccountId[] = [
   'uber',
   'uberVault',
@@ -98,7 +100,6 @@ export const PAY_FROM_ACCOUNTS: AccountId[] = [
   'cibc',
   'creditCard',
   'wise',
-  'cash',
 ];
 
 export const TRANSFER_COLOR = '#8A8478';
