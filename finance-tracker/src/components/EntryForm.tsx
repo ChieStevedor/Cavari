@@ -5,6 +5,7 @@ import {
   DEBT_COLOR,
   EXPENSE_CATEGORIES,
   PAY_FROM_ACCOUNTS,
+  TRANSFER_ACCOUNTS,
   UBER_GROSS_UP,
   UBER_VAULT_SHARE,
 } from '../data';
@@ -80,7 +81,7 @@ function TransferChips({
 }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {PAY_FROM_ACCOUNTS.map((id) => {
+      {TRANSFER_ACCOUNTS.map((id) => {
         const acc = accounts[id];
         const target: TransferTarget = { kind: 'account', id };
         const isSelected = sameTarget(selected, target);

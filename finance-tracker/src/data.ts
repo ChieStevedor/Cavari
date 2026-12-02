@@ -102,6 +102,10 @@ export const PAY_FROM_ACCOUNTS: AccountId[] = [
   'wise',
 ];
 
+// Transfers can also move money into/out of Wealthsimple (e.g. funding the
+// FHSA), unlike everyday expense payments.
+export const TRANSFER_ACCOUNTS: AccountId[] = [...PAY_FROM_ACCOUNTS, 'wealthsimple'];
+
 export const TRANSFER_COLOR = '#8A8478';
 export const DEBT_COLOR = '#C9694A';
 
